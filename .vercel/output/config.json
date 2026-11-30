@@ -44,19 +44,7 @@
 			"dest": "_render"
 		},
 		{
-			"src": "^/studio/?$",
-			"dest": "_render"
-		},
-		{
 			"src": "^/v/([^/]+?)/?$",
-			"dest": "_render"
-		},
-		{
-			"src": "^/view/?$",
-			"dest": "_render"
-		},
-		{
-			"src": "^/$",
 			"dest": "_render"
 		},
 		{

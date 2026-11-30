@@ -2,7 +2,7 @@ import { n as __exportAll } from "./rolldown-runtime_BuRBZLzk.mjs";
 import { t as createConsoleLogger } from "./console_DRdV1Ao0.mjs";
 import { G as UnsupportedImageFormat, K as AstroError, R as RemoteImageNotAllowed, T as MissingImageDimension, W as UnsupportedImageConversion, c as FailedToFetchRemoteImageDimensions, k as NoImageMetadata, m as IncompatibleDescriptorOptions, s as ExpectedImage, v as InvalidImageService, w as MissingGetFontFileRequestUrl, y as LocalImageUsedWrongly } from "./errors-data_Bd-ZI-pX.mjs";
 import { d as joinPaths, m as removeQueryString, t as isRemoteAllowed, u as isRemotePath } from "./remote_C2KFVdAx.mjs";
-import { t as createAstro } from "./compiler_D21-7jnd.mjs";
+import { t as createAstro } from "./compiler_CF4Fkgyl.mjs";
 // \0virtual:astro:logger
 var level = "info";
 // node_modules/.pnpm/astro@7.4.13_@vercel+functions@3.12.0_esbuild@0.28.2_tsx@4.23.15_yaml@2.9.1/node_modules/astro/dist/assets/consts.js
@@ -1357,7 +1357,7 @@ Function.prototype.toString.call(Object);
 var configuredImageService;
 async function getConfiguredImageService() {
 	if (!configuredImageService) {
-		const { default: service } = await import("./sharp_33tf_HbU.mjs").catch((e) => {
+		const { default: service } = await import("./sharp_B5U1oI4s.mjs").catch((e) => {
 			const error = new AstroError(InvalidImageService);
 			error.cause = e;
 			throw error;

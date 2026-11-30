@@ -1,6 +1,6 @@
 import { K as AstroError, h as InvalidComponentArgs } from "./errors-data_Bd-ZI-pX.mjs";
-import { f as renderHead, g as addAttribute, p as createRenderInstruction, s as renderSlot, u as renderTemplate } from "./server__wxUv4NK.mjs";
-import { t as createAstro } from "./compiler_D21-7jnd.mjs";
+import { f as renderHead, g as addAttribute, p as createRenderInstruction, s as renderSlot, u as renderTemplate } from "./server_NBe8hnSm.mjs";
+import { t as createAstro } from "./compiler_CF4Fkgyl.mjs";
 // node_modules/.pnpm/@astrojs+runtime@0.1.2/node_modules/@astrojs/runtime/dist/internal/server/astro-component.js
 function validateArgs(args) {
 	if (args.length !== 3) return false;

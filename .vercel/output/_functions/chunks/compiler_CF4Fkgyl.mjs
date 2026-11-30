@@ -1,5 +1,5 @@
 import { K as AstroError, U as UnavailableAstroGlobal } from "./errors-data_Bd-ZI-pX.mjs";
-import "./server__wxUv4NK.mjs";
+import "./server_NBe8hnSm.mjs";
 // node_modules/.pnpm/@astrojs+runtime@0.1.2/node_modules/@astrojs/runtime/dist/internal/server/astro-global.js
 var ASTRO_GENERATOR = `Astro v7.4.13`;
 function createError(name) {
