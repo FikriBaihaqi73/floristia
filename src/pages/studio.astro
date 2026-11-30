@@ -730,6 +730,27 @@ import { FLOWERS, WRAPS, RIBBONS, CARD_THEMES } from '../lib/bouquet';
     } catch {}
   });
 
+  async function openWhatsAppShare(e: Event) {
+    e.preventDefault();
+    if (state.flowers.length === 0) {
+      showToast('Tambahkan minimal 1 bunga dulu ya!');
+      return;
+    }
+    try {
+      const url = await saveBouquetAndGetUrl();
+      const waText = encodeURIComponent(
+        `Hai ${state.to || 'kamu'}, ada buket bunga spesial untukmu dari ${state.from || 'aku'}! Buka di sini: ${url}`
+      );
+      window.open(`https://wa.me/?text=${waText}`, '_blank', 'noopener');
+    } catch {}
+  }
+
+  btnWhatsapp?.addEventListener('click', openWhatsAppShare);
+  btnSheetWhatsapp?.addEventListener('click', (e) => {
+    closeShareSheet();
+    openWhatsAppShare(e);
+  });
+
   // Reset
   document.getElementById('btn-reset')?.addEventListener('click', () => {
     state = structuredClone(DEFAULT_STATE);
