@@ -229,6 +229,19 @@ import { FLOWERS, WRAPS, RIBBONS, CARD_THEMES } from '../lib/bouquet';
       <button id="btn-sheet-close" type="button" class="sheet-close">Tutup</button>
     </div>
 
+    <!-- Confirm Save Modal -->
+    <div id="confirm-backdrop" class="sheet-backdrop hidden"></div>
+    <div id="confirm-modal" class="confirm-modal hidden" role="dialog" aria-label="Konfirmasi Buat Link">
+      <h3 class="confirm-title font-serif">Simpan &amp; Buat Link? 💐</h3>
+      <p class="confirm-desc">
+        Pastikan rangkaian bunga, kartu ucapan, dan custom link sudah sesuai. Jika Anda mengubah buket lagi setelah link dibuat, custom link yang sama tidak dapat dipakai kembali (harus menggunakan nama link baru).
+      </p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn-secondary">Cek Lagi</button>
+        <button id="btn-confirm-ok" type="button" class="btn-primary">Ya, Buat Link</button>
+      </div>
+    </div>
+
     <!-- Mobile Quick Bottom Bar -->
     <nav class="mobile-bottom-bar" aria-label="Menu Kustomisasi Mobile">
       <button type="button" class="mbar-btn active" data-mobile-tab="flowers">
@@ -695,9 +708,50 @@ import { FLOWERS, WRAPS, RIBBONS, CARD_THEMES } from '../lib/bouquet';
     render();
   });
 
+  let lastSavedKey = '';
+  let lastSavedUrl = '';
+
+  const confirmBackdrop = document.getElementById('confirm-backdrop')!;
+  const confirmModal = document.getElementById('confirm-modal')!;
+  const btnConfirmOk = document.getElementById('btn-confirm-ok')!;
+  const btnConfirmCancel = document.getElementById('btn-confirm-cancel')!;
+
+  function askSaveConfirmation(): Promise<boolean> {
+    return new Promise((resolve) => {
+      confirmBackdrop.classList.remove('hidden');
+      confirmModal.classList.remove('hidden');
+
+      const cleanup = (result: boolean) => {
+        confirmBackdrop.classList.add('hidden');
+        confirmModal.classList.add('hidden');
+        btnConfirmOk.removeEventListener('click', onOk);
+        btnConfirmCancel.removeEventListener('click', onCancel);
+        confirmBackdrop.removeEventListener('click', onCancel);
+        resolve(result);
+      };
+
+      const onOk = () => cleanup(true);
+      const onCancel = () => cleanup(false);
+
+      btnConfirmOk.addEventListener('click', onOk);
+      btnConfirmCancel.addEventListener('click', onCancel);
+      confirmBackdrop.addEventListener('click', onCancel);
+    });
+  }
+
   // Save & Copy link (uses PostgreSQL short link, falls back to ?b= if DB unavailable)
   async function saveBouquetAndGetUrl(): Promise<string> {
     const customSlug = inputSlug?.value.trim() || '';
+    const currentKey = JSON.stringify({ slug: customSlug, state });
+    if (lastSavedUrl && currentKey === lastSavedKey) {
+      return lastSavedUrl;
+    }
+
+    const confirmed = await askSaveConfirmation();
+    if (!confirmed) {
+      throw new Error('cancelled');
+    }
+
     try {
       const res = await fetch('/api/bouquets', {
         method: 'POST',
@@ -706,7 +760,9 @@ import { FLOWERS, WRAPS, RIBBONS, CARD_THEMES } from '../lib/bouquet';
       });
       const json = await res.json();
       if (res.ok && json.url) {
-        return `${window.location.origin}${json.url}`;
+        lastSavedKey = currentKey;
+        lastSavedUrl = `${window.location.origin}${json.url}`;
+        return lastSavedUrl;
       }
       if (res.status === 409 || res.status === 400) {
         showToast(json.error || 'Custom link tidak valid.');
@@ -1757,5 +1813,43 @@ import { FLOWERS, WRAPS, RIBBONS, CARD_THEMES } from '../lib/bouquet';
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  /* Confirm Modal */
+  .confirm-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 2rem);
+    max-width: 390px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 1.5rem 1.35rem;
+    z-index: 80;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    text-align: center;
+  }
+
+  .confirm-modal.hidden {
+    display: none;
+  }
+
+  .confirm-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    color: #3f221d;
+  }
+
+  .confirm-desc {
+    margin: 0 0 1.25rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #6b554e;
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 0.6rem;
   }
 </style>
