@@ -1,11 +1,378 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import { createPlacedFlower, type BouquetState } from '../lib/bouquet';
+import { renderBouquetSVG } from '../lib/bouquet-svg';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const SAMPLE_BOUQUETS: Array<{ title: string; tag: string; desc: string; state: BouquetState }> = [
+  {
+    title: 'Crimson Romance',
+    tag: 'Romantis',
+    desc: 'Perpaduan mawar merah, mawar pink, dan baby’s breath dalam balutan kertas kraft klasik.',
+    state: {
+      flowers: [
+        'rose-red', 'rose-pink', 'rose-red', 'babys-breath', 'rose-red',
+        'rose-pink', 'rose-red', 'babys-breath', 'rose-pink', 'rose-red',
+      ].map((id, i) => createPlacedFlower(id, i)),
+      wrap: 'kraft',
+      ribbon: 'crimson',
+      to: '',
+      from: '',
+      message: '',
+      cardTheme: 'romantic',
+    },
+  },
+  {
+    title: 'Pastel Blossom',
+    tag: 'Manis & Lembut',
+    desc: 'Mawar pink lembut, lily putih, dan lavender dengan kertas pastel pink & pita dusty rose.',
+    state: {
+      flowers: [
+        'rose-pink', 'lily-white', 'rose-pink', 'lavender', 'babys-breath',
+        'rose-pink', 'lily-white', 'daisy', 'rose-pink', 'lavender',
+      ].map((id, i) => createPlacedFlower(id, i)),
+      wrap: 'blush',
+      ribbon: 'rose',
+      to: '',
+      from: '',
+      message: '',
+      cardTheme: 'romantic',
+    },
+  },
+  {
+    title: 'Sunny Meadow',
+    tag: 'Ceria & Hangat',
+    desc: 'Bunga matahari, tulip kuning, dan daisy segar dengan kertas sage green & pita champagne.',
+    state: {
+      flowers: [
+        'sunflower', 'tulip-yellow', 'daisy', 'sunflower', 'babys-breath',
+        'tulip-yellow', 'daisy', 'sunflower', 'tulip-yellow', 'babys-breath',
+      ].map((id, i) => createPlacedFlower(id, i)),
+      wrap: 'sage',
+      ribbon: 'champagne',
+      to: '',
+      from: '',
+      message: '',
+      cardTheme: 'warm',
+    },
+  },
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Floristia — Rangkai Buket Bunga Custom & Kartu Ucapan">
+  <div class="landing">
+    <!-- Navbar -->
+    <header class="nav">
+      <a href="/" class="brand">
+        <span class="brand-icon">💐</span>
+        <span class="brand-name font-serif">Floristia</span>
+      </a>
+
+      <nav class="nav-actions">
+        <a href="/studio" class="btn-nav-primary">Mulai Rangkai 💐</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">✨ Custom Digital Bouquet &amp; Greeting Card</div>
+      <h1 class="hero-title font-serif">
+        Rangkai Buket Bunga Impianmu,<br />Kirim Link Spesial ke Orang Tersayang
+      </h1>
+      <p class="hero-sub">
+        Pilih bunga favoritmu, atur posisi &amp; ukurannya sesuka hati, tulis kartu ucapan manis,
+        dan bagikan lewat link custom yang cantik.
+      </p>
+      <div class="hero-cta">
+        <a href="/studio" class="btn-hero-primary">Mulai Rangkai Buket 💐</a>
+      </div>
+    </section>
+
+    <!-- Sample Bouquets -->
+    <section class="samples">
+      <div class="samples-head">
+        <h2 class="font-serif">Inspirasi Rangkaian Buket</h2>
+        <p>Beberapa contoh buket yang bisa kamu buat dan kreasikan sendiri di studio.</p>
+      </div>
+
+      <div class="samples-grid">
+        {SAMPLE_BOUQUETS.map((sample) => (
+          <article class="sample-card">
+            <div class="sample-preview" set:html={renderBouquetSVG(sample.state)} />
+            <div class="sample-body">
+              <span class="sample-tag">{sample.tag}</span>
+              <h3 class="font-serif">{sample.title}</h3>
+              <p>{sample.desc}</p>
+              <a href="/studio" class="sample-btn">Buat Seperti Ini →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>© 2026 Floristia — Dibuat dengan penuh kehangatan 💐</p>
+    </footer>
+  </div>
 </Layout>
+
+<script>
+  document.getElementById('btn-logout')?.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.reload();
+  });
+</script>
+
+<style>
+  .landing {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 3rem;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #efe3dc;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: #3f221d;
+  }
+
+  .brand-icon {
+    font-size: 1.75rem;
+  }
+
+  .brand-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .user-pill {
+    font-size: 0.86rem;
+    color: #5c4943;
+    background: #f5ebe6;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+  }
+
+  .btn-nav-ghost {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #e2d2c9;
+    background: transparent;
+    color: #3f221d;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn-nav-primary {
+    padding: 0.52rem 1.15rem;
+    border-radius: 999px;
+    background: #be123c;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 3.5rem 1rem 3rem;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    margin: 0 0 1rem;
+    font-size: 2.55rem;
+    line-height: 1.2;
+    color: #3f221d;
+  }
+
+  .hero-sub {
+    margin: 0 auto 2rem;
+    max-width: 580px;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: #6b554e;
+  }
+
+  .hero-cta {
+    display: flex;
+    justify-content: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-hero-primary {
+    padding: 0.9rem 1.75rem;
+    border-radius: 14px;
+    background: #be123c;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 24px -8px rgba(190, 18, 60, 0.45);
+  }
+
+  .btn-hero-secondary {
+    padding: 0.9rem 1.6rem;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2d2c9;
+    color: #3f221d;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .samples {
+    margin-top: 1.5rem;
+  }
+
+  .samples-head {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .samples-head h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.8rem;
+    color: #3f221d;
+  }
+
+  .samples-head p {
+    margin: 0;
+    color: #7c6862;
+    font-size: 0.95rem;
+  }
+
+  .samples-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .sample-card {
+    background: #ffffff;
+    border: 1px solid #efe3dc;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px -12px rgba(63, 34, 29, 0.08);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sample-preview {
+    background: radial-gradient(circle at 50% 45%, #fff9f5 0%, #f9ece4 100%);
+    padding: 1.25rem;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sample-body {
+    padding: 1.25rem 1.35rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .sample-tag {
+    align-self: flex-start;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #be123c;
+    background: #fff1f2;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+
+  .sample-body h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.25rem;
+    color: #3f221d;
+  }
+
+  .sample-body p {
+    margin: 0 0 1.15rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #7c6862;
+    flex: 1;
+  }
+
+  .sample-btn {
+    display: inline-block;
+    text-align: center;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    background: #f5ebe6;
+    color: #3f221d;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .sample-btn:hover {
+    background: #be123c;
+    color: #ffffff;
+  }
+
+  .footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #efe3dc;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8c7770;
+  }
+
+  @media (max-width: 900px) {
+    .samples-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero {
+      padding: 2.25rem 0.5rem 2rem;
+    }
+
+    .hero-title {
+      font-size: 1.8rem;
+    }
+
+    .user-pill {
+      display: none;
+    }
+  }
+</style>

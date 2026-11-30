@@ -1,0 +1,163 @@
+---
+import { eq } from 'drizzle-orm';
+import Layout from '../../layouts/Layout.astro';
+import { db } from '../../db';
+import { bouquets } from '../../db/schema';
+import { DEFAULT_STATE, type BouquetState } from '../../lib/bouquet';
+
+const { slug } = Astro.params;
+let bouquetData: BouquetState | null = null;
+
+if (slug) {
+  try {
+    const rows = await db.select().from(bouquets).where(eq(bouquets.slug, slug));
+    if (rows.length > 0) {
+      bouquetData = rows[0].data;
+    }
+  } catch (err) {
+    console.error('Error loading bouquet:', err);
+  }
+}
+
+const initialData = bouquetData || DEFAULT_STATE;
+const notFound = !bouquetData;
+---
+
+<Layout title={`Untuk ${initialData.to || 'Kamu'} 💐 — Floristia`}>
+  <div class="reveal-page">
+    {notFound ? (
+      <div class="cover-screen">
+        <div class="cover-card">
+          <div class="cover-icon">🥀</div>
+          <h1 class="cover-title font-serif">Buket Tidak Ditemukan</h1>
+          <p class="cover-sub">Link buket ini tidak tersedia atau sudah dihapus.</p>
+          <a href="/studio" class="btn-open" style="display:inline-block;text-decoration:none;">
+            Buat Buket Baru 💐
+          </a>
+        </div>
+      </div>
+    ) : (
+      <>
+        <div id="cover-screen" class="cover-screen">
+          <div class="cover-card">
+            <div class="cover-icon">💌</div>
+            <p class="cover-eyebrow">Kiriman Spesial</p>
+            <h1 class="cover-title font-serif">
+              Untuk <span>{initialData.to || 'Kamu'}</span>
+            </h1>
+            <p class="cover-sub">
+              Seseorang telah merangkai buket bunga khusus untukmu.
+            </p>
+            <button id="btn-open-gift" type="button" class="btn-open">
+              Buka Buket &amp; Kartu 💐
+            </button>
+          </div>
+        </div>
+
+        <main id="reveal-content" class="reveal-content hidden" data-bouquet={JSON.stringify(initialData)}>
+          <div class="reveal-grid">
+            <div class="bouquet-display">
+              <div id="view-bouquet-svg" class="bouquet-float"></div>
+            </div>
+
+            <div class="card-display-wrap">
+              <article id="view-card" class="greeting-card">
+                <div class="card-ornament">✿</div>
+                <p class="card-to">
+                  Untuk <strong>{initialData.to || 'Kamu'}</strong>,
+                </p>
+                <p class="card-message">{initialData.message || ''}</p>
+                <div class="card-from">
+                  <span>Dengan hangat,</span>
+                  <strong class="font-hand">{initialData.from || 'Seseorang'}</strong>
+                </div>
+              </article>
+
+              <div class="reveal-footer">
+                <a href="/studio" class="btn-create-own">✨ Buat Buketmu Sendiri</a>
+              </div>
+            </div>
+          </div>
+        </main>
+      </>
+    )}
+  </div>
+</Layout>
+
+<script>
+  import { CARD_THEMES, type BouquetState } from '../../lib/bouquet';
+  import { renderBouquetSVG } from '../../lib/bouquet-svg';
+
+  const revealContent = document.getElementById('reveal-content');
+  const coverScreen = document.getElementById('cover-screen');
+  const viewCard = document.getElementById('view-card');
+  const viewBouquetSvg = document.getElementById('view-bouquet-svg');
+
+  if (revealContent && viewCard && viewBouquetSvg) {
+    const raw = revealContent.getAttribute('data-bouquet');
+    if (raw) {
+      const state: BouquetState = JSON.parse(raw);
+      const theme = CARD_THEMES.find((t) => t.id === state.cardTheme) || CARD_THEMES[0];
+      viewCard.style.backgroundColor = theme.bg;
+      viewCard.style.borderColor = theme.border;
+      viewCard.style.color = theme.text;
+      viewBouquetSvg.innerHTML = renderBouquetSVG(state);
+    }
+
+    document.getElementById('btn-open-gift')?.addEventListener('click', () => {
+      coverScreen?.classList.add('fade-out');
+      setTimeout(() => {
+        coverScreen?.classList.add('hidden');
+        revealContent.classList.remove('hidden');
+        revealContent.classList.add('fade-in');
+      }, 300);
+    });
+  }
+</script>
+
+<style>
+  .reveal-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(circle at top, #fff7f2 0%, #f7ebe4 100%);
+  }
+  .hidden { display: none !important; }
+  .cover-screen { width: 100%; max-width: 440px; transition: opacity 0.3s ease, transform 0.3s ease; }
+  .cover-screen.fade-out { opacity: 0; transform: scale(0.96); }
+  .cover-card { background: #ffffff; border: 1px solid #efe3dc; border-radius: 28px; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 20px 50px -15px rgba(63, 34, 29, 0.12); }
+  .cover-icon { font-size: 3.25rem; margin-bottom: 0.75rem; }
+  .cover-eyebrow { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: #be123c; font-weight: 700; }
+  .cover-title { margin: 0.5rem 0 0.75rem; font-size: 2rem; color: #3f221d; }
+  .cover-sub { margin: 0 0 1.75rem; font-size: 0.95rem; color: #7c6862; line-height: 1.5; }
+  .btn-open { width: 100%; padding: 0.9rem 1.5rem; border: none; border-radius: 14px; background: #be123c; color: #ffffff; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px -6px rgba(190, 18, 60, 0.45); }
+  .reveal-content { width: 100%; max-width: 920px; }
+  .reveal-content.fade-in { animation: fadeInUp 0.55s ease forwards; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+  .bouquet-display { display: flex; justify-content: center; align-items: center; }
+  .bouquet-float { width: 100%; max-width: 340px; animation: gentleFloat 4.5s ease-in-out infinite; }
+  @keyframes gentleFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+  .greeting-card { border: 2px solid; border-radius: 24px; padding: 2rem 1.75rem; box-shadow: 0 18px 40px -15px rgba(63, 34, 29, 0.12); }
+  .card-ornament { font-size: 1.5rem; opacity: 0.45; margin-bottom: 0.75rem; }
+  .card-to { margin: 0 0 1rem; font-size: 1.05rem; }
+  .card-message { margin: 0 0 1.75rem; font-size: 1.02rem; line-height: 1.7; white-space: pre-wrap; }
+  .card-from { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; }
+  .card-from span { font-size: 0.82rem; opacity: 0.75; }
+  .card-from strong { font-size: 1.75rem; font-weight: 700; }
+  .reveal-footer { margin-top: 1.25rem; text-align: center; }
+  .btn-create-own { display: inline-block; padding: 0.65rem 1.25rem; background: rgba(255, 255, 255, 0.85); border: 1px solid #e2d2c9; border-radius: 999px; color: #3f221d; font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+  @media (max-width: 768px) {
+    .reveal-page { padding: 1rem 0.9rem 2rem; align-items: flex-start; }
+    .cover-screen { margin: auto 0; }
+    .cover-card { padding: 2rem 1.35rem; border-radius: 24px; }
+    .cover-title { font-size: 1.65rem; }
+    .reveal-grid { grid-template-columns: 1fr; gap: 1.15rem; }
+    .bouquet-float { max-width: 270px; }
+    .greeting-card { padding: 1.4rem 1.25rem; border-radius: 20px; }
+    .card-message { font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .card-from strong { font-size: 1.5rem; }
+  }
+</style>

@@ -1,0 +1,212 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getSessionUser } from '../lib/auth';
+
+const user = await getSessionUser(Astro.cookies);
+if (user) {
+  return Astro.redirect('/studio');
+}
+---
+
+<Layout title="Masuk — Floristia">
+  <div class="auth-page">
+    <div class="auth-card">
+      <a href="/" class="auth-brand">
+        <span>💐</span>
+        <span class="font-serif">Floristia</span>
+      </a>
+      <h1 class="auth-title font-serif">Selamat Datang Kembali</h1>
+      <p class="auth-sub">Masuk dengan username dan password-mu untuk melanjutkan.</p>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            required
+            placeholder="Masukkan username"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <p id="error-msg" class="error-msg hidden"></p>
+
+        <button type="submit" id="btn-submit" class="btn-submit">Masuk</button>
+      </form>
+
+      <p class="auth-footer">
+        Belum punya akun? <a href="/register">Daftar sekarang</a>
+      </p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const form = document.getElementById('login-form') as HTMLFormElement;
+  const errEl = document.getElementById('error-msg')!;
+  const btn = document.getElementById('btn-submit') as HTMLButtonElement;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errEl.classList.add('hidden');
+    const data = new FormData(form);
+    const username = String(data.get('username') || '');
+    const password = String(data.get('password') || '');
+
+    btn.disabled = true;
+    btn.textContent = 'Memeriksa...';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        errEl.textContent = json.error || 'Gagal masuk.';
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+        return;
+      }
+      window.location.href = '/studio';
+    } catch {
+      errEl.textContent = 'Terjadi kesalahan jaringan.';
+      errEl.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+    }
+  });
+</script>
+
+<style>
+  .auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    background: radial-gradient(circle at top, #fff7f2 0%, #f5e9e2 100%);
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border: 1px solid #efe3dc;
+    border-radius: 24px;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 20px 45px -15px rgba(63, 34, 29, 0.12);
+  }
+
+  .auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    color: #3f221d;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .auth-title {
+    margin: 0;
+    font-size: 1.65rem;
+    color: #3f221d;
+  }
+
+  .auth-sub {
+    margin: 0.35rem 0 1.4rem;
+    font-size: 0.88rem;
+    color: #7c6862;
+    line-height: 1.45;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #4a3525;
+    margin-bottom: 0.35rem;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border: 1px solid #e2d2c9;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    background: #fdfaf8;
+    color: #2d2320;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: #be123c;
+    background: #ffffff;
+  }
+
+  .error-msg {
+    margin: 0 0 0.9rem;
+    padding: 0.6rem 0.85rem;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    color: #be123c;
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  .error-msg.hidden {
+    display: none;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.82rem;
+    border: none;
+    border-radius: 12px;
+    background: #be123c;
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-submit:hover {
+    background: #9f1239;
+  }
+
+  .auth-footer {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    font-size: 0.86rem;
+    color: #7c6862;
+  }
+
+  .auth-footer a {
+    color: #be123c;
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>

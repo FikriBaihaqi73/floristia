@@ -1,0 +1,332 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Ada Buket Bunga Spesial Untukmu 💐 — Floristia">
+  <div class="reveal-page">
+    <!-- Envelope / Cover Screen -->
+    <div id="cover-screen" class="cover-screen">
+      <div class="cover-card">
+        <div class="cover-icon">💌</div>
+        <p class="cover-eyebrow">Kiriman Spesial</p>
+        <h1 class="cover-title font-serif">
+          Untuk <span id="cover-to">Kamu</span>
+        </h1>
+        <p class="cover-sub">
+          Seseorang telah merangkai buket bunga khusus untukmu.
+        </p>
+        <button id="btn-open-gift" type="button" class="btn-open">
+          Buka Buket &amp; Kartu 💐
+        </button>
+      </div>
+    </div>
+
+    <!-- Revealed Bouquet & Card -->
+    <main id="reveal-content" class="reveal-content hidden">
+      <div class="reveal-grid">
+        <div class="bouquet-display">
+          <div id="view-bouquet-svg" class="bouquet-float"></div>
+        </div>
+
+        <div class="card-display-wrap">
+          <article id="view-card" class="greeting-card">
+            <div class="card-ornament">✿</div>
+            <p class="card-to">
+              Untuk <strong id="view-to">Kamu</strong>,
+            </p>
+            <p id="view-message" class="card-message"></p>
+            <div class="card-from">
+              <span>Dengan hangat,</span>
+              <strong id="view-from" class="font-hand">Seseorang</strong>
+            </div>
+          </article>
+
+          <div class="reveal-footer">
+            <a href="/studio" class="btn-create-own">✨ Buat Buketmu Sendiri</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  import { CARD_THEMES, DEFAULT_STATE, decodeBouquetState } from '../lib/bouquet';
+  import { renderBouquetSVG } from '../lib/bouquet-svg';
+
+  const params = new URLSearchParams(window.location.search);
+  const encoded = params.get('b');
+  const state = (encoded && decodeBouquetState(encoded)) || DEFAULT_STATE;
+
+  const coverScreen = document.getElementById('cover-screen')!;
+  const revealContent = document.getElementById('reveal-content')!;
+  const coverTo = document.getElementById('cover-to')!;
+  const viewTo = document.getElementById('view-to')!;
+  const viewFrom = document.getElementById('view-from')!;
+  const viewMessage = document.getElementById('view-message')!;
+  const viewCard = document.getElementById('view-card')!;
+  const viewBouquetSvg = document.getElementById('view-bouquet-svg')!;
+
+  coverTo.textContent = state.to || 'Kamu yang Spesial';
+  viewTo.textContent = state.to || 'Kamu yang Spesial';
+  viewFrom.textContent = state.from || 'Seseorang';
+  viewMessage.textContent = state.message || '';
+
+  const theme = CARD_THEMES.find((t) => t.id === state.cardTheme) || CARD_THEMES[0];
+  viewCard.style.backgroundColor = theme.bg;
+  viewCard.style.borderColor = theme.border;
+  viewCard.style.color = theme.text;
+
+  viewBouquetSvg.innerHTML = renderBouquetSVG(state);
+
+  document.getElementById('btn-open-gift')?.addEventListener('click', () => {
+    coverScreen.classList.add('fade-out');
+    setTimeout(() => {
+      coverScreen.classList.add('hidden');
+      revealContent.classList.remove('hidden');
+      revealContent.classList.add('fade-in');
+    }, 300);
+  });
+</script>
+
+<style>
+  .reveal-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(circle at top, #fff7f2 0%, #f7ebe4 100%);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Cover */
+  .cover-screen {
+    width: 100%;
+    max-width: 440px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .cover-screen.fade-out {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .cover-card {
+    background: #ffffff;
+    border: 1px solid #efe3dc;
+    border-radius: 28px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: 0 20px 50px -15px rgba(63, 34, 29, 0.12);
+  }
+
+  .cover-icon {
+    font-size: 3.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .cover-eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #be123c;
+    font-weight: 700;
+  }
+
+  .cover-title {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 2rem;
+    color: #3f221d;
+  }
+
+  .cover-sub {
+    margin: 0 0 1.75rem;
+    font-size: 0.95rem;
+    color: #7c6862;
+    line-height: 1.5;
+  }
+
+  .btn-open {
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    border: none;
+    border-radius: 14px;
+    background: #be123c;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -6px rgba(190, 18, 60, 0.45);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .btn-open:hover {
+    background: #9f1239;
+    transform: translateY(-2px);
+  }
+
+  /* Reveal Content */
+  .reveal-content {
+    width: 100%;
+    max-width: 920px;
+  }
+
+  .reveal-content.fade-in {
+    animation: fadeInUp 0.55s ease forwards;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .reveal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .reveal-page {
+      padding: 1rem 0.9rem 2rem;
+      align-items: flex-start;
+    }
+
+    .cover-screen {
+      margin: auto 0;
+    }
+
+    .cover-card {
+      padding: 2rem 1.35rem;
+      border-radius: 24px;
+    }
+
+    .cover-title {
+      font-size: 1.65rem;
+    }
+
+    .reveal-grid {
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    .bouquet-float {
+      max-width: 270px;
+    }
+
+    .greeting-card {
+      padding: 1.4rem 1.25rem;
+      border-radius: 20px;
+    }
+
+    .card-message {
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-from strong {
+      font-size: 1.5rem;
+    }
+  }
+
+  .bouquet-display {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .bouquet-float {
+    width: 100%;
+    max-width: 340px;
+    animation: gentleFloat 4.5s ease-in-out infinite;
+  }
+
+  @keyframes gentleFloat {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  .greeting-card {
+    border: 2px solid;
+    border-radius: 24px;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 18px 40px -15px rgba(63, 34, 29, 0.12);
+    position: relative;
+  }
+
+  .card-ornament {
+    font-size: 1.5rem;
+    opacity: 0.45;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-to {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+  }
+
+  .card-message {
+    margin: 0 0 1.75rem;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .card-from {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+  }
+
+  .card-from span {
+    font-size: 0.82rem;
+    opacity: 0.75;
+  }
+
+  .card-from strong {
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  .reveal-footer {
+    margin-top: 1.25rem;
+    text-align: center;
+  }
+
+  .btn-create-own {
+    display: inline-block;
+    padding: 0.65rem 1.25rem;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #e2d2c9;
+    border-radius: 999px;
+    color: #3f221d;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .btn-create-own:hover {
+    background: #ffffff;
+    border-color: #be123c;
+    color: #be123c;
+  }
+</style>

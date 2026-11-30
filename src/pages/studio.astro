@@ -1,0 +1,1739 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { FLOWERS, WRAPS, RIBBONS, CARD_THEMES } from '../lib/bouquet';
+---
+
+<Layout title="Floristia — Rangkai Buket Bunga Custom & Kartu Ucapan">
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">💐</span>
+        <div>
+          <h1 class="brand-title font-serif">Floristia</h1>
+          <p class="brand-sub">Rangkai buket custom &amp; kirim link ke orang tersayang</p>
+        </div>
+      </div>
+      <button id="btn-reset" type="button" class="btn-ghost">Reset Rangkaian</button>
+    </header>
+
+    <!-- Main Studio -->
+    <main class="studio-grid">
+      <!-- Left: Live Preview -->
+      <section class="preview-panel">
+        <div class="bouquet-stage">
+          <div id="bouquet-svg-container" class="bouquet-svg-wrap"></div>
+          <div class="stem-badge" id="stem-count-badge">15 / 40 Tangkai</div>
+          <div class="drag-hint">💡 Klik &amp; geser bunga langsung di buket</div>
+        </div>
+
+        <!-- Selected Flower Transform Toolbar -->
+        <div id="flower-toolbar" class="flower-toolbar hidden">
+          <div class="toolbar-top">
+            <span id="toolbar-flower-name" class="toolbar-title">Mawar Merah</span>
+            <button id="btn-deselect" type="button" class="toolbar-close" title="Tutup">Selesai</button>
+          </div>
+          <div class="toolbar-controls">
+            <label class="toolbar-slider">
+              <span>Ukuran</span>
+              <input id="input-flower-scale" type="range" min="0.5" max="2.0" step="0.05" value="1" />
+            </label>
+            <div class="toolbar-btns">
+              <button id="btn-rot-left" type="button" class="t-btn" title="Putar Kiri">↺</button>
+              <button id="btn-rot-right" type="button" class="t-btn" title="Putar Kanan">↻</button>
+              <button id="btn-layer-up" type="button" class="t-btn" title="Bawa ke Depan">↑ Depan</button>
+              <button id="btn-layer-down" type="button" class="t-btn" title="Kirim ke Belakang">↓ Belakang</button>
+              <button id="btn-del-selected" type="button" class="t-btn danger" title="Hapus Bunga">🗑️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Card Mini Preview -->
+        <div id="card-preview" class="card-preview">
+          <div class="card-preview-header">
+            <span>Untuk: <strong id="preview-to">Kamu yang Spesial</strong></span>
+          </div>
+          <p id="preview-message" class="card-preview-msg">
+            Semoga hari-harimu selalu seindah dan seharum bunga-bunga ini. Terima kasih sudah selalu ada!
+          </p>
+          <div class="card-preview-footer">
+            <span>Dari: <em id="preview-from" class="font-hand">Seseorang</em></span>
+          </div>
+        </div>
+
+        <!-- Share Actions -->
+        <div class="share-actions">
+          <button id="btn-copy-link" type="button" class="btn-primary">
+            <span>🔗</span> Salin Link Buket
+          </button>
+          <a id="btn-preview-link" href="/view" target="_blank" rel="noopener" class="btn-secondary">
+            <span>👁️</span> Pratinjau
+          </a>
+          <a id="btn-whatsapp" href="#" target="_blank" rel="noopener" class="btn-whatsapp">
+            <span>💬</span> WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <!-- Right: Customizer Controls -->
+      <section class="controls-panel" id="controls-panel">
+        <div class="mobile-sidebar-head">
+          <span id="mobile-sidebar-title">Pilih Bunga</span>
+          <button id="btn-close-sidebar" type="button" class="sidebar-close-btn" aria-label="Tutup Sidebar">✕</button>
+        </div>
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="flowers" role="tab">
+            1. Pilih Bunga
+          </button>
+          <button type="button" class="tab-btn" data-tab="wrap" role="tab">
+            2. Kertas &amp; Pita
+          </button>
+          <button type="button" class="tab-btn" data-tab="card" role="tab">
+            3. Kartu Ucapan
+          </button>
+        </div>
+
+        <!-- Tab 1: Flowers -->
+        <div class="tab-content active" id="tab-flowers">
+          <div class="section-head">
+            <h2>Pilih Bunga (Maks. 40 Tangkai)</h2>
+            <p>Klik bunga untuk menambah, lalu geser &amp; atur ukurannya langsung di buket.</p>
+          </div>
+
+          <div class="flower-grid">
+            {FLOWERS.map((f) => (
+              <button
+                type="button"
+                class="flower-card"
+                data-add-flower={f.id}
+                title={`Tambah ${f.name}`}
+              >
+                <img src={`/flowers/${f.id}.png`} alt={f.name} class="flower-thumb" />
+                <div class="flower-info">
+                  <span class="flower-name">{f.name}</span>
+                  <span class="flower-meaning">{f.meaning}</span>
+                </div>
+                <span class="flower-plus">+</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="selected-box">
+            <div class="selected-head">
+              <span>Rangkaian Saat Ini</span>
+              <button id="btn-clear-flowers" type="button" class="link-clear">Kosongkan</button>
+            </div>
+            <div id="selected-flowers-list" class="selected-chips"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Wrap & Ribbon -->
+        <div class="tab-content" id="tab-wrap">
+          <div class="section-head">
+            <h2>Kertas Pembungkus</h2>
+            <p>Pilih warna kertas yang cocok dengan bungamu.</p>
+          </div>
+          <div class="swatch-grid">
+            {WRAPS.map((w) => (
+              <button type="button" class="swatch-btn" data-wrap={w.id}>
+                <span class="swatch-color" style={`background:${w.mainColor}; border-color:${w.shadowColor};`}></span>
+                <span class="swatch-label">{w.name}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="section-head" style="margin-top: 1.75rem;">
+            <h2>Pita Pengikat</h2>
+            <p>Sentuhan akhir untuk mempermanis buket.</p>
+          </div>
+          <div class="swatch-grid">
+            {RIBBONS.map((r) => (
+              <button type="button" class="swatch-btn" data-ribbon={r.id}>
+                <span class="swatch-color" style={`background:${r.color}; border-color:${r.darkColor};`}></span>
+                <span class="swatch-label">{r.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Tab 3: Greeting Card -->
+        <div class="tab-content" id="tab-card">
+          <div class="section-head">
+            <h2>Tulis Kartu Ucapan</h2>
+            <p>Pesan ini akan tampil bersama buket saat link dibuka.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="input-to">Untuk (Penerima)</label>
+            <input id="input-to" type="text" maxlength="50" placeholder="Nama penerima..." />
+          </div>
+
+          <div class="form-group">
+            <label for="input-from">Dari (Pengirim)</label>
+            <input id="input-from" type="text" maxlength="50" placeholder="Namamu..." />
+          </div>
+
+          <div class="form-group">
+            <label for="input-message">Pesan Ucapan</label>
+            <textarea id="input-message" rows="4" maxlength="280" placeholder="Tulis pesan manismu di sini..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="input-slug">Custom Link (Opsional)</label>
+            <div class="slug-input-wrap">
+              <span class="slug-prefix">/v/</span>
+              <input id="input-slug" type="text" maxlength="40" placeholder="misal: untuk-sarah" />
+              <span id="slug-spinner" class="slug-spinner hidden" aria-hidden="true"></span>
+            </div>
+            <p id="slug-status" class="slug-status hidden"></p>
+          </div>
+
+          <div class="section-head" style="margin-top: 1.25rem;">
+            <h2>Tema Kartu</h2>
+          </div>
+          <div class="swatch-grid">
+            {CARD_THEMES.map((t) => (
+              <button type="button" class="swatch-btn" data-card-theme={t.id}>
+                <span class="swatch-color" style={`background:${t.bg}; border-color:${t.accent};`}></span>
+                <span class="swatch-label">{t.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      Link buket berhasil disalin! Siap dikirim 💐
+    </div>
+
+    <!-- Mobile Share Bottom Sheet -->
+    <div id="mobile-share-backdrop" class="sheet-backdrop hidden"></div>
+    <div id="mobile-share-sheet" class="share-sheet hidden" role="dialog" aria-label="Bagikan Buket">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title font-serif">Kirim Buket Spesialmu 💐</h3>
+      <p class="sheet-sub">Pilih cara mengirim link buket &amp; kartu ucapan ini:</p>
+      <div class="sheet-actions">
+        <button id="btn-sheet-copy" type="button" class="btn-primary">
+          <span>🔗</span> Salin Link Buket
+        </button>
+        <a id="btn-sheet-preview" href="/view" target="_blank" rel="noopener" class="btn-secondary">
+          <span>👁️</span> Pratinjau Penerima
+        </a>
+        <a id="btn-sheet-whatsapp" href="#" target="_blank" rel="noopener" class="btn-whatsapp">
+          <span>💬</span> Kirim via WhatsApp
+        </a>
+      </div>
+      <button id="btn-sheet-close" type="button" class="sheet-close">Tutup</button>
+    </div>
+
+    <!-- Mobile Quick Bottom Bar -->
+    <nav class="mobile-bottom-bar" aria-label="Menu Kustomisasi Mobile">
+      <button type="button" class="mbar-btn active" data-mobile-tab="flowers">
+        <span>🌸</span>
+        <span>Bunga</span>
+      </button>
+      <button type="button" class="mbar-btn" data-mobile-tab="wrap">
+        <span>🎀</span>
+        <span>Kertas</span>
+      </button>
+      <button type="button" class="mbar-btn" data-mobile-tab="card">
+        <span>💌</span>
+        <span>Kartu</span>
+      </button>
+      <button type="button" class="mbar-btn primary" id="btn-mobile-share">
+        <span>🔗</span>
+        <span>Kirim</span>
+      </button>
+    </nav>
+  </div>
+</Layout>
+
+<script>
+  import {
+    FLOWERS,
+    CARD_THEMES,
+    DEFAULT_STATE,
+    MAX_FLOWERS,
+    createPlacedFlower,
+    encodeBouquetState,
+    type BouquetState,
+  } from '../lib/bouquet';
+  import { renderBouquetSVG } from '../lib/bouquet-svg';
+
+  const STORAGE_KEY = 'floristia_draft_v1';
+
+  function loadDraft(): { state: BouquetState; slug: string } {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.state && Array.isArray(parsed.state.flowers)) {
+          return {
+            state: {
+              ...structuredClone(DEFAULT_STATE),
+              ...parsed.state,
+            },
+            slug: typeof parsed.slug === 'string' ? parsed.slug : '',
+          };
+        }
+      }
+    } catch {}
+    return { state: structuredClone(DEFAULT_STATE), slug: '' };
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ state, slug: inputSlug?.value || '' })
+      );
+    } catch {}
+  }
+
+  const initialDraft = loadDraft();
+  let state: BouquetState = initialDraft.state;
+  let selectedIdx = -1;
+  let draggingIdx = -1;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+
+  const svgContainer = document.getElementById('bouquet-svg-container')!;
+  const stemBadge = document.getElementById('stem-count-badge')!;
+  const flowerToolbar = document.getElementById('flower-toolbar')!;
+  const toolbarFlowerName = document.getElementById('toolbar-flower-name')!;
+  const inputFlowerScale = document.getElementById('input-flower-scale') as HTMLInputElement;
+  const selectedList = document.getElementById('selected-flowers-list')!;
+  const cardPreview = document.getElementById('card-preview')!;
+  const previewTo = document.getElementById('preview-to')!;
+  const previewFrom = document.getElementById('preview-from')!;
+  const previewMsg = document.getElementById('preview-message')!;
+  const inputTo = document.getElementById('input-to') as HTMLInputElement;
+  const inputFrom = document.getElementById('input-from') as HTMLInputElement;
+  const inputMessage = document.getElementById('input-message') as HTMLTextAreaElement;
+  const inputSlug = document.getElementById('input-slug') as HTMLInputElement;
+  const slugSpinner = document.getElementById('slug-spinner')!;
+  const slugStatus = document.getElementById('slug-status')!;
+
+  let slugCheckTimer: ReturnType<typeof setTimeout> | null = null;
+  inputSlug?.addEventListener('input', () => {
+    const raw = inputSlug.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+    if (slugCheckTimer) clearTimeout(slugCheckTimer);
+    if (!raw) {
+      slugSpinner.classList.add('hidden');
+      slugStatus.classList.add('hidden');
+      return;
+    }
+    if (raw.length < 3) {
+      slugSpinner.classList.add('hidden');
+      slugStatus.textContent = 'Minimal 3 karakter (huruf, angka, atau -).';
+      slugStatus.className = 'slug-status err';
+      return;
+    }
+
+    slugSpinner.classList.remove('hidden');
+    slugStatus.textContent = 'Mengecek ketersediaan link...';
+    slugStatus.className = 'slug-status checking';
+
+    slugCheckTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/bouquets?slug=${encodeURIComponent(raw)}`);
+        slugSpinner.classList.add('hidden');
+        if (res.status === 404) {
+          slugStatus.textContent = `✓ Link /v/${raw} tersedia!`;
+          slugStatus.className = 'slug-status ok';
+        } else if (res.ok) {
+          slugStatus.textContent = `✕ Link /v/${raw} sudah dipakai.`;
+          slugStatus.className = 'slug-status err';
+        } else {
+          slugStatus.classList.add('hidden');
+        }
+      } catch {
+        slugSpinner.classList.add('hidden');
+        slugStatus.classList.add('hidden');
+      }
+    }, 450);
+  });
+  const btnPreviewLink = document.getElementById('btn-preview-link') as HTMLAnchorElement;
+  const btnWhatsapp = document.getElementById('btn-whatsapp') as HTMLAnchorElement;
+  const btnSheetPreview = document.getElementById('btn-sheet-preview') as HTMLAnchorElement;
+  const btnSheetWhatsapp = document.getElementById('btn-sheet-whatsapp') as HTMLAnchorElement;
+  const mobileShareBackdrop = document.getElementById('mobile-share-backdrop')!;
+  const mobileShareSheet = document.getElementById('mobile-share-sheet')!;
+  const toast = document.getElementById('toast')!;
+
+  function getShareUrl(): string {
+    const encoded = encodeBouquetState(state);
+    return `${window.location.origin}/view?b=${encoded}`;
+  }
+
+  function showToast(msg: string) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function render() {
+    if (selectedIdx >= state.flowers.length) {
+      selectedIdx = -1;
+    }
+
+    // 1. Bouquet SVG (interactive)
+    svgContainer.innerHTML = renderBouquetSVG(state, selectedIdx, true);
+    stemBadge.textContent = `${state.flowers.length} / ${MAX_FLOWERS} Tangkai`;
+
+    // 1b. Selected Flower Toolbar
+    if (selectedIdx >= 0 && state.flowers[selectedIdx]) {
+      const pf = state.flowers[selectedIdx];
+      const fMeta = FLOWERS.find((x) => x.id === pf.id);
+      toolbarFlowerName.textContent = fMeta ? fMeta.name : 'Bunga';
+      inputFlowerScale.value = String(pf.s);
+      flowerToolbar.classList.remove('hidden');
+    } else {
+      flowerToolbar.classList.add('hidden');
+    }
+
+    // 2. Selected flower chips
+    if (state.flowers.length === 0) {
+      selectedList.innerHTML = `<span class="empty-hint">Belum ada bunga. Pilih minimal 1 bunga di atas.</span>`;
+    } else {
+      selectedList.innerHTML = state.flowers
+        .map((pf, idx) => {
+          const f = FLOWERS.find((x) => x.id === pf.id);
+          if (!f) return '';
+          const activeClass = idx === selectedIdx ? ' active' : '';
+          return `<div class="chip${activeClass}" data-select-idx="${idx}">
+            <span class="chip-dot" style="background:${f.color}"></span>
+            <span>${f.name}</span>
+            <button type="button" class="chip-x" data-remove-idx="${idx}" title="Hapus">×</button>
+          </div>`;
+        })
+        .join('');
+    }
+
+    // 3. Active swatches
+    document.querySelectorAll('[data-wrap]').forEach((el) => {
+      el.classList.toggle('active', el.getAttribute('data-wrap') === state.wrap);
+    });
+    document.querySelectorAll('[data-ribbon]').forEach((el) => {
+      el.classList.toggle('active', el.getAttribute('data-ribbon') === state.ribbon);
+    });
+    document.querySelectorAll('[data-card-theme]').forEach((el) => {
+      el.classList.toggle('active', el.getAttribute('data-card-theme') === state.cardTheme);
+    });
+
+    // 4. Card preview
+    const theme = CARD_THEMES.find((t) => t.id === state.cardTheme) || CARD_THEMES[0];
+    cardPreview.style.backgroundColor = theme.bg;
+    cardPreview.style.borderColor = theme.border;
+    cardPreview.style.color = theme.text;
+    previewTo.textContent = state.to || 'Kamu yang Spesial';
+    previewFrom.textContent = state.from || 'Seseorang';
+    previewMsg.textContent = state.message || '...';
+
+    // 5. Share links
+    const shareUrl = getShareUrl();
+    btnPreviewLink.href = shareUrl;
+    btnSheetPreview.href = shareUrl;
+    const waText = encodeURIComponent(
+      `Hai ${state.to || 'kamu'}, ada buket bunga spesial untukmu dari ${state.from || 'aku'}! Buka di sini: ${shareUrl}`
+    );
+    const waHref = `https://wa.me/?text=${waText}`;
+    btnWhatsapp.href = waHref;
+    btnSheetWhatsapp.href = waHref;
+
+    saveDraft();
+  }
+
+  // Sync initial inputs
+  inputTo.value = state.to;
+  inputFrom.value = state.from;
+  inputMessage.value = state.message;
+  if (inputSlug) inputSlug.value = initialDraft.slug;
+
+  const studioGrid = document.querySelector('.studio-grid')!;
+  const mobileSidebarTitle = document.getElementById('mobile-sidebar-title')!;
+  const TAB_TITLES: Record<string, string> = {
+    flowers: 'Pilih Bunga',
+    wrap: 'Kertas & Pita',
+    card: 'Kartu Ucapan',
+  };
+
+  // Tab switching
+  function switchTab(target: string) {
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-tab') === target);
+    });
+    document.querySelectorAll('.tab-content').forEach((c) => {
+      c.classList.toggle('active', c.id === `tab-${target}`);
+    });
+    document.querySelectorAll('[data-mobile-tab]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-mobile-tab') === target);
+    });
+    mobileSidebarTitle.textContent = TAB_TITLES[target] || 'Kustomisasi';
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-tab');
+      if (target) switchTab(target);
+    });
+  });
+
+  document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-mobile-tab');
+      if (!target) return;
+      const isSameTab = btn.classList.contains('active');
+      const isOpen = studioGrid.classList.contains('sidebar-open');
+      if (isOpen && isSameTab) {
+        studioGrid.classList.remove('sidebar-open');
+      } else {
+        switchTab(target);
+        studioGrid.classList.add('sidebar-open');
+      }
+    });
+  });
+
+  document.getElementById('btn-close-sidebar')?.addEventListener('click', () => {
+    studioGrid.classList.remove('sidebar-open');
+  });
+
+  function openShareSheet() {
+    mobileShareBackdrop.classList.remove('hidden');
+    mobileShareSheet.classList.remove('hidden');
+  }
+
+  function closeShareSheet() {
+    mobileShareBackdrop.classList.add('hidden');
+    mobileShareSheet.classList.add('hidden');
+  }
+
+  document.getElementById('btn-mobile-share')?.addEventListener('click', openShareSheet);
+  document.getElementById('btn-sheet-close')?.addEventListener('click', closeShareSheet);
+  mobileShareBackdrop.addEventListener('click', closeShareSheet);
+  document.getElementById('btn-sheet-copy')?.addEventListener('click', () => {
+    document.getElementById('btn-copy-link')?.click();
+    closeShareSheet();
+  });
+
+  // Add flower
+  document.querySelectorAll('[data-add-flower]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.flowers.length >= MAX_FLOWERS) {
+        showToast(`Maksimal ${MAX_FLOWERS} tangkai dalam satu buket ya!`);
+        return;
+      }
+      const id = btn.getAttribute('data-add-flower')!;
+      state.flowers.push(createPlacedFlower(id, state.flowers.length));
+      selectedIdx = state.flowers.length - 1;
+      render();
+    });
+  });
+
+  // Select or remove flower from chips
+  selectedList.addEventListener('click', (e) => {
+    const removeTarget = (e.target as HTMLElement).closest('[data-remove-idx]');
+    if (removeTarget) {
+      const idx = Number(removeTarget.getAttribute('data-remove-idx'));
+      state.flowers.splice(idx, 1);
+      if (selectedIdx === idx) selectedIdx = -1;
+      else if (selectedIdx > idx) selectedIdx--;
+      render();
+      return;
+    }
+    const selectTarget = (e.target as HTMLElement).closest('[data-select-idx]');
+    if (selectTarget) {
+      selectedIdx = Number(selectTarget.getAttribute('data-select-idx'));
+      render();
+    }
+  });
+
+  // Drag & Drop directly on SVG
+  function clientToSvgCoords(clientX: number, clientY: number) {
+    const svg = svgContainer.querySelector('svg');
+    if (!svg) return { x: 200, y: 180 };
+    const rect = svg.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * 400;
+    const y = ((clientY - rect.top) / rect.height) * 480;
+    return { x, y };
+  }
+
+  svgContainer.addEventListener('pointerdown', (e) => {
+    const flowerEl = (e.target as HTMLElement).closest('[data-flower-idx]');
+    if (!flowerEl) {
+      if (selectedIdx !== -1) {
+        selectedIdx = -1;
+        render();
+      }
+      return;
+    }
+    e.preventDefault();
+    const idx = Number(flowerEl.getAttribute('data-flower-idx'));
+    selectedIdx = idx;
+    draggingIdx = idx;
+    const pt = clientToSvgCoords(e.clientX, e.clientY);
+    dragOffsetX = state.flowers[idx].x - pt.x;
+    dragOffsetY = state.flowers[idx].y - pt.y;
+    svgContainer.setPointerCapture(e.pointerId);
+    render();
+  });
+
+  svgContainer.addEventListener('pointermove', (e) => {
+    if (draggingIdx < 0 || !state.flowers[draggingIdx]) return;
+    const pt = clientToSvgCoords(e.clientX, e.clientY);
+    const nx = Math.max(30, Math.min(370, Math.round(pt.x + dragOffsetX)));
+    const ny = Math.max(30, Math.min(380, Math.round(pt.y + dragOffsetY)));
+    state.flowers[draggingIdx].x = nx;
+    state.flowers[draggingIdx].y = ny;
+
+    const gEl = svgContainer.querySelector(`[data-flower-idx="${draggingIdx}"]`);
+    if (gEl) {
+      const f = state.flowers[draggingIdx];
+      gEl.setAttribute('transform', `translate(${f.x}, ${f.y}) rotate(${f.r}) scale(${f.s})`);
+    }
+  });
+
+  svgContainer.addEventListener('pointerup', (e) => {
+    if (draggingIdx >= 0) {
+      draggingIdx = -1;
+      try {
+        svgContainer.releasePointerCapture(e.pointerId);
+      } catch {}
+      render();
+    }
+  });
+
+  // Toolbar controls
+  inputFlowerScale.addEventListener('input', () => {
+    if (selectedIdx < 0 || !state.flowers[selectedIdx]) return;
+    state.flowers[selectedIdx].s = Number(inputFlowerScale.value);
+    render();
+  });
+
+  document.getElementById('btn-rot-left')?.addEventListener('click', () => {
+    if (selectedIdx < 0 || !state.flowers[selectedIdx]) return;
+    state.flowers[selectedIdx].r -= 15;
+    render();
+  });
+
+  document.getElementById('btn-rot-right')?.addEventListener('click', () => {
+    if (selectedIdx < 0 || !state.flowers[selectedIdx]) return;
+    state.flowers[selectedIdx].r += 15;
+    render();
+  });
+
+  document.getElementById('btn-layer-up')?.addEventListener('click', () => {
+    if (selectedIdx < 0 || selectedIdx >= state.flowers.length - 1) return;
+    const [item] = state.flowers.splice(selectedIdx, 1);
+    state.flowers.splice(selectedIdx + 1, 0, item);
+    selectedIdx++;
+    render();
+  });
+
+  document.getElementById('btn-layer-down')?.addEventListener('click', () => {
+    if (selectedIdx <= 0) return;
+    const [item] = state.flowers.splice(selectedIdx, 1);
+    state.flowers.splice(selectedIdx - 1, 0, item);
+    selectedIdx--;
+    render();
+  });
+
+  document.getElementById('btn-del-selected')?.addEventListener('click', () => {
+    if (selectedIdx < 0) return;
+    state.flowers.splice(selectedIdx, 1);
+    selectedIdx = -1;
+    render();
+  });
+
+  document.getElementById('btn-deselect')?.addEventListener('click', () => {
+    selectedIdx = -1;
+    render();
+  });
+
+  // Clear flowers
+  document.getElementById('btn-clear-flowers')?.addEventListener('click', () => {
+    state.flowers = [];
+    render();
+  });
+
+  // Wrap & Ribbon & Card Theme
+  document.querySelectorAll('[data-wrap]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.wrap = btn.getAttribute('data-wrap')!;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-ribbon]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.ribbon = btn.getAttribute('data-ribbon')!;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-card-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cardTheme = btn.getAttribute('data-card-theme')!;
+      render();
+    });
+  });
+
+  // Card text inputs
+  inputTo.addEventListener('input', () => {
+    state.to = inputTo.value;
+    render();
+  });
+  inputFrom.addEventListener('input', () => {
+    state.from = inputFrom.value;
+    render();
+  });
+  inputMessage.addEventListener('input', () => {
+    state.message = inputMessage.value;
+    render();
+  });
+
+  // Save & Copy link (uses PostgreSQL short link, falls back to ?b= if DB unavailable)
+  async function saveBouquetAndGetUrl(): Promise<string> {
+    const customSlug = inputSlug?.value.trim() || '';
+    try {
+      const res = await fetch('/api/bouquets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: customSlug, data: state }),
+      });
+      const json = await res.json();
+      if (res.ok && json.url) {
+        return `${window.location.origin}${json.url}`;
+      }
+      if (res.status === 409 || res.status === 400) {
+        showToast(json.error || 'Custom link tidak valid.');
+        throw new Error(json.error);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message) throw err;
+    }
+    return getShareUrl();
+  }
+
+  document.getElementById('btn-copy-link')?.addEventListener('click', async () => {
+    if (state.flowers.length === 0) {
+      showToast('Tambahkan minimal 1 bunga dulu ya!');
+      return;
+    }
+    try {
+      const url = await saveBouquetAndGetUrl();
+      await navigator.clipboard.writeText(url);
+      showToast(`Link disalin: ${url.replace(window.location.origin, '')} 💐`);
+    } catch {}
+  });
+
+  // Reset
+  document.getElementById('btn-reset')?.addEventListener('click', () => {
+    state = structuredClone(DEFAULT_STATE);
+    inputTo.value = state.to;
+    inputFrom.value = state.from;
+    inputMessage.value = state.message;
+    if (inputSlug) inputSlug.value = '';
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    render();
+    showToast('Rangkaian direset ke awal.');
+  });
+
+  render();
+</script>
+
+<style>
+  .page-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #efe3dc;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .brand-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 1.65rem;
+    color: #3f221d;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-sub {
+    margin: 0.1rem 0 0;
+    font-size: 0.875rem;
+    color: #7c6862;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid #e2d2c9;
+    color: #6b554e;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ghost:hover {
+    background: #f5ebe6;
+    color: #3f221d;
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .mobile-sidebar-head {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .studio-grid {
+      display: flex;
+      gap: 0.6rem;
+      align-items: stretch;
+      min-height: calc(100dvh - 150px);
+    }
+
+    .preview-panel {
+      flex: 1;
+      min-width: 0;
+      position: static;
+      padding: 0.75rem;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .studio-grid.sidebar-open .preview-panel {
+      flex: 0 0 42%;
+      padding: 0.4rem;
+    }
+
+    .studio-grid.sidebar-open .bouquet-stage {
+      min-height: 210px;
+      padding: 0.25rem;
+    }
+
+    .studio-grid.sidebar-open .bouquet-svg-wrap {
+      height: 200px;
+    }
+
+    .studio-grid.sidebar-open .drag-hint,
+    .studio-grid.sidebar-open .stem-badge {
+      display: none;
+    }
+
+    .card-preview,
+    .share-actions {
+      display: none !important;
+    }
+
+    .controls-panel {
+      display: none;
+      flex: 0 0 56%;
+      min-width: 0;
+      padding: 0.75rem;
+      border-radius: 18px;
+      max-height: calc(100dvh - 150px);
+      overflow-y: auto;
+    }
+
+    .studio-grid.sidebar-open .controls-panel {
+      display: block;
+    }
+
+    .mobile-sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.7rem;
+      border-bottom: 1px solid #efe3dc;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #3f221d;
+    }
+
+    .sidebar-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #e2d2c9;
+      background: #fdf8f5;
+      color: #6b554e;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls-panel .tabs {
+      display: none;
+    }
+
+    .flower-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+
+    .flower-card {
+      padding: 0.5rem 0.55rem;
+      gap: 0.45rem;
+    }
+
+    .flower-meaning {
+      display: none;
+    }
+
+    .swatch-grid {
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .page-wrapper {
+      padding: 1rem 0.85rem 2.5rem;
+    }
+
+    .topbar {
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+    }
+
+    .brand-icon {
+      font-size: 1.65rem;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+    }
+
+    .btn-ghost {
+      padding: 0.42rem 0.75rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .bouquet-stage {
+      min-height: 230px;
+      padding: 0.4rem 0.5rem 1.4rem;
+    }
+
+    .bouquet-svg-wrap {
+      max-width: 210px;
+      height: 225px;
+    }
+
+    .card-preview {
+      display: none;
+    }
+
+    .share-actions {
+      display: none;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      padding: 0.78rem 1rem;
+    }
+
+    .btn-secondary,
+    .btn-whatsapp {
+      padding: 0.68rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .tab-btn {
+      font-size: 0.78rem;
+      padding: 0.58rem 0.25rem;
+    }
+
+    .flower-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .flower-card {
+      padding: 0.55rem 0.6rem;
+      gap: 0.45rem;
+    }
+
+    .flower-thumb {
+      width: 28px;
+      height: 28px;
+    }
+
+    .flower-name {
+      font-size: 0.8rem;
+    }
+
+    .flower-meaning {
+      font-size: 0.7rem;
+    }
+
+    .swatch-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .t-btn {
+      min-height: 36px;
+      padding: 0.35rem 0.6rem;
+    }
+  }
+
+  /* Preview Panel */
+  .preview-panel {
+    background: #ffffff;
+    border: 1px solid #efe3dc;
+    border-radius: 24px;
+    padding: 1.5rem;
+    box-shadow: 0 12px 32px -12px rgba(63, 34, 29, 0.08);
+    position: sticky;
+    top: 1.25rem;
+  }
+
+  .bouquet-stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #fff9f5 0%, #f9ece4 100%);
+    border-radius: 18px;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 360px;
+  }
+
+  .bouquet-svg-wrap {
+    width: 100%;
+    max-width: 310px;
+    height: 365px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+
+  .drag-hint {
+    position: absolute;
+    bottom: 0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.74rem;
+    color: #8c7770;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .flower-toolbar {
+    margin-top: 0.85rem;
+    padding: 0.8rem 0.95rem;
+    background: #fff5f6;
+    border: 1.5px solid #fecdd3;
+    border-radius: 14px;
+  }
+
+  .flower-toolbar.hidden {
+    display: none;
+  }
+
+  .toolbar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .toolbar-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #9f1239;
+  }
+
+  .toolbar-close {
+    background: #ffffff;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .toolbar-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .toolbar-slider {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #5c4943;
+  }
+
+  .toolbar-slider input {
+    flex: 1;
+    accent-color: #be123c;
+  }
+
+  .toolbar-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .t-btn {
+    padding: 0.35rem 0.65rem;
+    background: #ffffff;
+    border: 1px solid #e5d5cc;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #3f221d;
+    cursor: pointer;
+  }
+
+  .t-btn:hover {
+    border-color: #be123c;
+    color: #be123c;
+  }
+
+  .t-btn.danger {
+    margin-left: auto;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+
+  .stem-badge {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+    border: 1px solid #eadad1;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #6b554e;
+  }
+
+  .card-preview {
+    margin-top: 1rem;
+    border: 1.5px solid #fecdd3;
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    transition: all 0.2s ease;
+  }
+
+  .card-preview-header {
+    font-size: 0.82rem;
+    opacity: 0.85;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-preview-msg {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .card-preview-footer {
+    margin-top: 0.6rem;
+    text-align: right;
+    font-size: 0.85rem;
+  }
+
+  .card-preview-footer em {
+    font-size: 1.25rem;
+    font-style: normal;
+  }
+
+  .share-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.15rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.72rem 1.1rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .btn-primary {
+    flex: 1.4;
+    background: #be123c;
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: #9f1239;
+  }
+
+  .btn-secondary {
+    flex: 1;
+    background: #f5ebe6;
+    color: #3f221d;
+  }
+
+  .btn-secondary:hover {
+    background: #eadad1;
+  }
+
+  .btn-whatsapp {
+    flex: 1;
+    background: #16a34a;
+    color: #ffffff;
+  }
+
+  .btn-whatsapp:hover {
+    background: #15803d;
+  }
+
+  /* Controls Panel */
+  .controls-panel {
+    background: #ffffff;
+    border: 1px solid #efe3dc;
+    border-radius: 24px;
+    padding: 1.5rem;
+    box-shadow: 0 12px 32px -12px rgba(63, 34, 29, 0.06);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    background: #f7efe9;
+    padding: 0.35rem;
+    border-radius: 14px;
+    margin-bottom: 1.5rem;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 0.65rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #7c6862;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: #3f221d;
+    box-shadow: 0 2px 8px rgba(63, 34, 29, 0.08);
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #3f221d;
+  }
+
+  .section-head p {
+    margin: 0.25rem 0 1rem;
+    font-size: 0.85rem;
+    color: #7c6862;
+  }
+
+  .flower-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  @media (max-width: 520px) {
+    .flower-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .flower-card {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.85rem;
+    background: #fdfaf8;
+    border: 1px solid #efe3dc;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .flower-card:hover {
+    border-color: #d4a373;
+    background: #fff7f2;
+    transform: translateY(-1px);
+  }
+
+  .flower-thumb {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .flower-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .flower-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #2d2320;
+  }
+
+  .flower-meaning {
+    font-size: 0.75rem;
+    color: #8c7770;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .flower-plus {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #be123c;
+  }
+
+  .selected-box {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    background: #fdf8f5;
+    border: 1px dashed #decbc0;
+    border-radius: 14px;
+  }
+
+  .selected-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #5c4943;
+    margin-bottom: 0.65rem;
+  }
+
+  .link-clear {
+    background: none;
+    border: none;
+    color: #be123c;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .selected-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  :global(.chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #ffffff;
+    border: 1px solid #e5d5cc;
+    border-radius: 999px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+    color: #3f221d;
+    cursor: pointer;
+  }
+
+  :global(.chip:hover) {
+    border-color: #be123c;
+    background: #fff1f2;
+  }
+
+  :global(.chip-dot) {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  :global(.chip.active) {
+    border-color: #be123c;
+    background: #fff1f2;
+    font-weight: 600;
+  }
+
+  :global(.chip-x) {
+    background: none;
+    border: none;
+    padding: 0 0.15rem;
+    font-weight: 700;
+    color: #9f1239;
+    cursor: pointer;
+  }
+
+  :global(.empty-hint) {
+    font-size: 0.82rem;
+    color: #9a867f;
+  }
+
+  /* Swatches */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .swatch-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 0.75rem;
+    background: #fdfaf8;
+    border: 1.5px solid #efe3dc;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .swatch-btn.active {
+    border-color: #be123c;
+    background: #fff1f2;
+  }
+
+  .swatch-color {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid;
+    flex-shrink: 0;
+  }
+
+  .swatch-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #2d2320;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #4a3525;
+    margin-bottom: 0.35rem;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #e2d2c9;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: #2d2320;
+    background: #fdfaf8;
+    transition: border-color 0.15s ease;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #be123c;
+    background: #ffffff;
+  }
+
+  .slug-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e2d2c9;
+    border-radius: 12px;
+    background: #fdfaf8;
+    overflow: hidden;
+  }
+
+  .slug-prefix {
+    padding: 0.7rem 0.65rem 0.7rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #8c7770;
+    background: #f5ebe6;
+    border-right: 1px solid #e2d2c9;
+  }
+
+  .slug-input-wrap input {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    flex: 1;
+  }
+
+  .slug-spinner {
+    width: 16px;
+    height: 16px;
+    margin-right: 0.75rem;
+    border: 2px solid #e2d2c9;
+    border-top-color: #be123c;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  .slug-spinner.hidden,
+  .slug-status.hidden {
+    display: none;
+  }
+
+  .slug-status {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .slug-status.checking {
+    color: #7c6862;
+  }
+
+  .slug-status.ok {
+    color: #15803d;
+  }
+
+  .slug-status.err {
+    color: #be123c;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2d2320;
+    color: #ffffff;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Mobile Quick Bottom Bar */
+  .mobile-bottom-bar {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .page-wrapper {
+      padding-bottom: 5.5rem;
+    }
+
+    .toast {
+      bottom: 5rem;
+    }
+
+    .mobile-bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #efe3dc;
+      padding: 0.5rem 0.65rem calc(0.5rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(63, 34, 29, 0.08);
+      z-index: 40;
+    }
+
+    .mbar-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      padding: 0.45rem 0.25rem;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #6b554e;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mbar-btn span:first-child {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .mbar-btn.active {
+      background: #fff1f2;
+      color: #be123c;
+    }
+
+    .mbar-btn.primary {
+      background: #be123c;
+      color: #ffffff;
+    }
+  }
+
+  /* Mobile Share Bottom Sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 35, 32, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 60;
+  }
+
+  .share-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-radius: 24px 24px 0 0;
+    padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 70;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.16);
+  }
+
+  .sheet-backdrop.hidden,
+  .share-sheet.hidden {
+    display: none;
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    background: #e2d2c9;
+    border-radius: 999px;
+    margin: 0 auto 0.9rem;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #3f221d;
+    text-align: center;
+  }
+
+  .sheet-sub {
+    margin: 0.25rem 0 1rem;
+    font-size: 0.85rem;
+    color: #7c6862;
+    text-align: center;
+  }
+
+  .sheet-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .sheet-close {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.65rem;
+    border: none;
+    background: transparent;
+    color: #7c6862;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
